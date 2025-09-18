@@ -9,7 +9,6 @@ MESSAGE = """Assalamu Alaikum"""
 
 st.title("WhatsApp Sender")
 
-# Initialize session state at the very top
 if "sending" not in st.session_state:
     st.session_state.sending = False
 if "current_index" not in st.session_state:
@@ -93,14 +92,12 @@ if uploaded and st.session_state.sending:
 
     total = len(contacts)
     
-    # Resume from where we left off
     for i in range(st.session_state.current_index, len(contacts)):
         contact = contacts[i]
         st.session_state.current_index = i
         
         log.write(f"Sending to {i+1}/{total}: {contact}")
         
-        # Send with timeout protection
         result = send_with_timeout(contact, message, use_instant, wait_time, tab_close, close_time, lead_minutes, timeout_seconds=60)
         
         status = None
@@ -114,17 +111,14 @@ if uploaded and st.session_state.sending:
             log.write(f"❌ Failed: {contact} → {result['error']}")
             status = '❌ Failed'
 
-        # Update progress
         sent_contacts_list.append({'Contacts': contact, 'Status': status})
 
         progress.progress((i + 1) / total)
         
-        # Spacing between contacts
         time.sleep(6)
     sent_cont_df = pd.DataFrame(sent_contacts_list)
     st.dataframe(sent_cont_df)
 
-    # Reset when completely done
     st.session_state.sending = False
     st.session_state.current_index = 0
     st.success("Done sending to all contacts!")
